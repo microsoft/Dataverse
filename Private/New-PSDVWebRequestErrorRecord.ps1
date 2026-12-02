@@ -22,7 +22,8 @@ function New-PSDVWebRequestErrorRecord {
     )
 
     $originalException = $OriginalError.Exception
-    $exception = [System.Exception]::new("$MessagePrefix $($originalException.Message)", $originalException)
+    $message = "$MessagePrefix $($originalException.Message)"
+    $httpErrorDetails = $null
     $errorId = 'PSDVWebRequestFailed'
     $category = [System.Management.Automation.ErrorCategory]::ConnectionError
 
@@ -79,7 +80,14 @@ function New-PSDVWebRequestErrorRecord {
             }
         }
 
-        $exception.Data['PSDVHttpError'] = [PSCustomObject]@{
+        if (-not [string]::IsNullOrWhiteSpace($dataverseErrorCode)) {
+            $message += " Dataverse error code: $dataverseErrorCode."
+        }
+        if (-not [string]::IsNullOrWhiteSpace($dataverseErrorMessage)) {
+            $message += " Dataverse error message: $dataverseErrorMessage"
+        }
+
+        $httpErrorDetails = [PSCustomObject]@{
             HttpStatusCode        = $statusCode
             DataverseErrorCode    = $dataverseErrorCode
             DataverseErrorMessage = $dataverseErrorMessage
@@ -90,5 +98,12 @@ function New-PSDVWebRequestErrorRecord {
         }
     }
 
-    return [System.Management.Automation.ErrorRecord]::new($exception, $errorId, $category, $RequestUri)
+    $exception = [System.Exception]::new($message, $originalException)
+    if ($null -ne $httpErrorDetails) {
+        $exception.Data['PSDVHttpError'] = $httpErrorDetails
+    }
+
+    $errorRecord = [System.Management.Automation.ErrorRecord]::new($exception, $errorId, $category, $RequestUri)
+    $errorRecord.ErrorDetails = [System.Management.Automation.ErrorDetails]::new($message)
+    return $errorRecord
 }

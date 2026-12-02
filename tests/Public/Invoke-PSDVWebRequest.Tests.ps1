@@ -351,6 +351,10 @@ Describe 'Invoke-PSDVWebRequest' {
 
         $caught | Should -Not -BeNullOrEmpty
         $caught.FullyQualifiedErrorId | Should -BeLike "$ErrorId*"
+        $caught.Exception.Message | Should -BeLike "Error executing web query: HTTP $StatusCode*"
+        $caught.Exception.Message | Should -Match '0x80060882'
+        $caught.Exception.Message | Should -Match 'Version mismatch'
+        $caught.ErrorDetails.Message | Should -BeExactly $caught.Exception.Message
         $caught.Exception.Data['PSDVHttpError'].HttpStatusCode | Should -Be $StatusCode
         $caught.Exception.Data['PSDVHttpError'].DataverseErrorCode | Should -BeExactly '0x80060882'
         [object]::ReferenceEquals($caught.Exception.InnerException, $original.Exception) | Should -BeTrue
@@ -379,6 +383,11 @@ Describe 'Invoke-PSDVWebRequest' {
 
         $caught.FullyQualifiedErrorId | Should -BeLike 'PSDVHttpError*'
         $caught.Exception.Message | Should -BeLike '*Pagination failed after retrieving 1 record(s).*'
+        $caught.Exception.Message | Should -Match 'HTTP 429'
+        $caught.Exception.Message | Should -Match '0x80060882'
+        $caught.Exception.Message | Should -Match 'Version mismatch'
+        $caught.ErrorDetails.Message | Should -BeExactly $caught.Exception.Message
+        $caught.TargetObject | Should -BeExactly $nextLink
         $details = $caught.Exception.Data['PSDVHttpError']
         $details.HttpStatusCode | Should -Be 429
         $details.Method | Should -BeExactly 'Get'
