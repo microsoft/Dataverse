@@ -416,6 +416,8 @@ $originalException = $_.Exception.InnerException
 
 The original native request exception is retained as `InnerException`; outgoing authorization headers and bearer tokens are not copied into the structured data. Empty or malformed HTTP error bodies do not replace the HTTP failure with a JSON parsing error. Ordinary successful-response JSON parsing errors remain distinct.
 
+When available, nonblank Dataverse error codes and messages are appended to `$_.Exception.Message`, so callers that log only the exception message can see these diagnostics. `$_.ErrorDetails.Message` contains the same text. Code-only or message-only responses include whichever field is usable; otherwise, the existing prefixed HTTP/transport message is retained. Response headers, full response bodies, and unrelated JSON fields are not automatically included in this text; full HTTP details remain available in `Exception.Data['PSDVHttpError']`.
+
 This improves the previous string-only error API: error IDs and structured exception data are now documented, while exception-message text is not a stable contract. Requests still throw by default. `-SkipHttpErrorCheck` and `-ReturnRawResponse` retain their existing behavior; bypassing the HTTP check returns the response through normal handling rather than creating a structured HTTP error.
 
 ### Running Concurrency Tests

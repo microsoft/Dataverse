@@ -70,6 +70,10 @@ function Invoke-PSDVWebRequest {
     is retained as $_.Exception.InnerException. Request/transport failures without a received HTTP
     response use PSDVWebRequestFailed and do not have PSDVHttpError data. JSON parsing errors remain
     distinct. Match error ID prefixes because PowerShell may append command context.
+    Available nonblank Dataverse error codes/messages are appended to Exception.Message, and
+    ErrorDetails.Message contains the same diagnostic text. If neither field is usable, the original
+    prefixed HTTP/transport message is retained. Response headers and full bodies are not automatically
+    included in this text; they remain available in the structured HTTP details.
     -SkipHttpErrorCheck retains normal response handling instead of creating HTTP error records.
     The module does not automatically retry requests; an uncertain write outcome requires caller reconciliation.
 
